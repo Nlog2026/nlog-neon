@@ -1,0 +1,5 @@
+1. Rode schema.sql no Neon
+2. Configure DATABASE_URL no Netlify
+3. Publique por Git ou CLI
+4. Teste /.netlify/functions/db-status
+5. No app: Nuvem > Testar conexão > Enviar banco para Neon

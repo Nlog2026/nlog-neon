@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Necessary Logística Pro Neon</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--surface:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#2563eb;--danger:#b91c1c;--shadow:0 18px 40px rgba(15,23,42,.08);--radius:18px}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#f8fbff 0%,#eef2ff 100%)}
+.topbar{position:sticky;top:0;z-index:30;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#0f172a);display:grid;place-items:center;font-weight:800}.brand h1{margin:0;font-size:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}.btn-primary{background:#2563eb;color:#fff}.btn-soft{background:#e2e8f0;color:#0f172a}.btn-danger{background:#b91c1c;color:#fff}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 70px)}
+aside{background:#0f172a;color:#e2e8f0;padding:18px} aside h3{font-size:12px;text-transform:uppercase;color:#94a3b8;margin:12px 0}
+.nav button{width:100%;text-align:left;background:transparent;border:none;color:inherit;padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer}.nav button.active,.nav button:hover{background:rgba(255,255,255,.08)}
+main{padding:22px}.screen{display:none}.screen.active{display:block}.grid{display:grid;gap:18px}.grid.cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}.card h3{margin:0 0 12px}
+.metric{font-size:30px;font-weight:800}.muted{color:var(--muted)} .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:700;color:#334155}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff} textarea{min-height:88px;resize:vertical}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:left}.table-wrap{max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:14px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(440px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:var(--shadow);padding:24px}.hidden{display:none!important}.mini{font-size:12px;color:#64748b}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.statusbox{padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;margin-top:12px}
+.map-box iframe{width:100%;height:320px;border:none;border-radius:16px;background:#e2e8f0}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand" style="margin-bottom:16px"><div class="logo">N</div><div><h1>Necessary Logística Pro</h1><small>Acesso ao sistema</small></div></div>
+    <div class="field"><label>Usuário</label><input id="loginUser" placeholder="admin"></div>
+    <div class="field"><label>Senha</label><input id="loginPass" type="password" placeholder="••••••"></div>
+    <div class="toolbar"><button class="btn btn-primary" onclick="login()">Entrar</button></div>
+    <p class="mini">Acessos iniciais: admin/admin123 · operacao/123456 · financeiro/123456</p>
+  </div>
+</div>
+<div id="appView" class="hidden">
+<header class="topbar">
+  <div class="brand"><div class="logo">N</div><div><h1>Necessary Logística Pro Neon</h1><small id="statusTop">Nuvem pronta</small></div></div>
+  <div class="actions"><button class="btn btn-soft" onclick="manualSync()">Sincronizar agora</button><button class="btn btn-soft" onclick="exportBackup()">Backup JSON</button><button class="btn btn-danger" onclick="logout()">Sair</button></div>
+</header>
+<div class="layout">
+<aside>
+  <h3>Menu</h3>
+  <div class="nav">
+    <button class="active" onclick="showScreen('dashboard',this)">Dashboard</button>
+    <button onclick="showScreen('fretes',this)">Fretes</button>
+    <button onclick="showScreen('clientes',this)">Clientes</button>
+    <button onclick="showScreen('motoristas',this)">Motoristas</button>
+    <button onclick="showScreen('financeiro',this)">Financeiro</button>
+    <button onclick="showScreen('relatorios',this)">Relatórios</button>
+    <button onclick="showScreen('nuvem',this)">Nuvem</button>
+  </div>
+</aside>
+<main>
+<section id="dashboard" class="screen active">
+  <div class="grid cards">
+    <div class="card"><div class="muted">Fretes</div><div class="metric" id="mFretes">0</div></div>
+    <div class="card"><div class="muted">Saldo</div><div class="metric" id="mFat">R$ 0,00</div></div>
+    <div class="card"><div class="muted">Pendentes</div><div class="metric" id="mPend">0</div></div>
+    <div class="card"><div class="muted">Motoristas ativos</div><div class="metric" id="mMot">0</div></div>
+  </div>
+  <div class="two" style="margin-top:18px">
+    <div class="card"><h3>Resumo financeiro</h3><canvas id="chartFinanceiro"></canvas></div>
+    <div class="card"><h3>Alertas</h3><div id="alertsBox" class="muted"></div></div>
+  </div>
+</section>
+
+<section id="fretes" class="screen">
+  <div class="card">
+    <h3>Novo frete</h3>
+    <div class="form-grid">
+      <div class="field"><label>Cliente</label><input id="f_cliente"></div>
+      <div class="field"><label>Origem</label><input id="f_origem"></div>
+      <div class="field"><label>Destino</label><input id="f_destino"></div>
+      <div class="field"><label>Veículo</label><select id="f_veiculo"><option>Moto</option><option>Fiorino</option><option>Van</option><option>Caminhão</option></select></div>
+      <div class="field"><label>Motorista</label><input id="f_motorista"></div>
+      <div class="field"><label>Valor do frete</label><input id="f_valor" type="number" step="0.01"></div>
+      <div class="field"><label>Valor do motorista</label><input id="f_valor_motorista" type="number" step="0.01"></div>
+      <div class="field"><label>Data</label><input id="f_data" type="date"></div>
+      <div class="field"><label>Status</label><select id="f_status"><option value="pendente">Pendente</option><option value="realizado">Realizado</option><option value="pago">Pago</option></select></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Observação</label><textarea id="f_obs"></textarea></div>
+    <div class="toolbar"><button class="btn btn-primary" onclick="addFrete()">Salvar frete</button><button class="btn btn-soft" onclick="abrirMapa()">Abrir mapa</button></div>
+  </div>
+  <div class="card map-box"><h3>Mapa da rota</h3><iframe id="mapFrame"></iframe></div>
+  <div class="card"><h3>Lista de fretes</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Origem</th><th>Destino</th><th>Motorista</th><th>Valor frete</th><th>Valor motorista</th><th>Status</th><th></th></tr></thead><tbody id="tbFretes"></tbody></table></div></div>
+</section>
+
+<section id="clientes" class="screen">
+  <div class="card"><h3>Novo cliente</h3><div class="form-grid"><div class="field"><label>Nome</label><input id="c_nome"></div><div class="field"><label>E-mail</label><input id="c_email"></div><div class="field"><label>Telefone</label><input id="c_tel"></div><div class="field"><label>Cidade</label><input id="c_cidade"></div></div><div class="toolbar"><button class="btn btn-primary" onclick="addCliente()">Salvar cliente</button></div></div>
+  <div class="card"><h3>Clientes cadastrados</h3><div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Cidade</th></tr></thead><tbody id="tbClientes"></tbody></table></div></div>
+</section>
+
+<section id="motoristas" class="screen">
+  <div class="card"><h3>Novo motorista</h3><div class="form-grid"><div class="field"><label>Nome</label><input id="m_nome"></div><div class="field"><label>Placa</label><input id="m_placa"></div><div class="field"><label>Veículo</label><input id="m_veiculo"></div><div class="field"><label>Status</label><select id="m_status"><option value="ativo">Ativo</option><option value="em rota">Em rota</option><option value="indisponível">Indisponível</option></select></div></div><div class="toolbar"><button class="btn btn-primary" onclick="addMotorista()">Salvar motorista</button></div></div>
+  <div class="card"><h3>Motoristas</h3><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Placa</th><th>Veículo</th><th>Status</th></tr></thead><tbody id="tbMotoristas"></tbody></table></div></div>
+</section>
+
+<section id="financeiro" class="screen">
+  <div class="card"><h3>Lançamento financeiro</h3><div class="form-grid"><div class="field"><label>Tipo</label><select id="fin_tipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div><div class="field"><label>Descrição</label><input id="fin_desc"></div><div class="field"><label>Valor</label><input id="fin_valor" type="number" step="0.01"></div><div class="field"><label>Data</label><input id="fin_data" type="date"></div></div><div class="toolbar"><button class="btn btn-primary" onclick="addFinanceiro()">Salvar lançamento</button></div></div>
+  <div class="card"><h3>Movimentações</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="tbFinanceiro"></tbody></table></div></div>
+</section>
+
+<section id="relatorios" class="screen">
+  <div class="card">
+    <h3>Relatórios e fechamentos</h3>
+    <div class="form-grid">
+      <div class="field"><label>Data inicial</label><input id="r_data_ini" type="date"></div>
+      <div class="field"><label>Data final</label><input id="r_data_fim" type="date"></div>
+      <div class="field"><label>Motorista</label><select id="r_motorista"><option value="">Todos</option></select></div>
+      <div class="field"><label>Cliente</label><select id="r_cliente"><option value="">Todos</option></select></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="aplicarFiltrosRelatorio()">Aplicar filtros</button>
+      <button class="btn btn-soft" onclick="limparFiltrosRelatorio()">Limpar filtros</button>
+      <button class="btn btn-primary" onclick="gerarPdfFretes()">PDF geral</button>
+      <button class="btn btn-primary" onclick="gerarPdfCliente()">PDF por cliente</button>
+      <button class="btn btn-primary" onclick="gerarPdfMotorista()">PDF por motorista</button>
+      <button class="btn btn-primary" onclick="gerarPdfFinanceiro()">PDF financeiro</button>
+    </div>
+    <div class="statusbox">
+      <div><strong>Total de fretes filtrados:</strong> <span id="r_total_fretes">0</span></div>
+      <div><strong>Total frete:</strong> <span id="r_total_valor">R$ 0,00</span></div>
+      <div><strong>Total motorista:</strong> <span id="r_total_motorista">R$ 0,00</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Prévia do fechamento</h3>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Origem</th><th>Destino</th><th>Motorista</th><th>Valor frete</th><th>Valor motorista</th><th>Status</th></tr></thead><tbody id="tbRelatorios"></tbody></table></div>
+  </div>
+</section>
+
+
+<section id="nuvem" class="screen">
+  <div class="card">
+    <h3>Nuvem Netlify + Neon</h3>
+    <div class="form-grid">
+      <div class="field"><label>Banco</label><input id="cloud_url" value="Neon PostgreSQL via Netlify Functions" readonly></div>
+      <div class="field"><label>Workspace</label><input id="cloud_workspace" value="necessary" readonly></div>
+      <div class="field"><label>Ambiente</label><input id="cloud_token" value="production" readonly></div>
+      <div class="field"><label>Operador</label><input id="cloud_operator" value="Everton"></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="saveCloudConfig()">Atualizar status</button>
+      <button class="btn btn-soft" onclick="testConnection()">Testar conexão</button>
+      <button class="btn btn-soft" onclick="pushLocalToCloud()">Enviar banco para Neon</button>
+      <button class="btn btn-soft" onclick="fetchCloudManual()">Baixar banco do Neon</button>
+      <button class="btn btn-soft" onclick="toggleAutoSync()">Ativar / desativar auto sync</button>
+      <button class="btn btn-soft" onclick="recoverBrowserData()">Recuperar banco do navegador</button>
+    </div>
+    <div class="statusbox">
+      <div><strong>Status:</strong> <span id="cloudStatus">Backend preparado</span></div>
+      <div><strong>Última sincronização:</strong> <span id="cloudLastSync">-</span></div>
+      <div><strong>Modo:</strong> <span id="cloudMode">Netlify Functions + Neon</span></div>
+    </div>
+    <p id="cloudMsg" class="mini"></p>
+  </div>
+</section>
+</section>
+</main></div></div>
+
+<script>
+const DEFAULT_WORKSPACE = 'necessary';
+const DEFAULT_ENVIRONMENT = 'production';
+const DEFAULT_OPERATOR = 'Everton';
+const STORAGE_KEY = 'nlog_neon_db_v1';
+const CLOUD_CFG_KEY = 'nlog_neon_cfg_v1';
+const AUTO_SYNC_KEY = 'nlog_neon_auto_sync_v1';
+const USERS = [{user:'admin',pass:'admin123'},{user:'operacao',pass:'123456'},{user:'financeiro',pass:'123456'}];
+let db = {fretes:[],clientes:[],motoristas:[],financeiro:[],meta:{updatedAt:null}};
+let financeChart;
+
+function today(){return new Date().toISOString().slice(0,10)}
+function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function saveLocal(){db.meta.updatedAt=new Date().toISOString();localStorage.setItem(STORAGE_KEY, JSON.stringify(db))}
+function loadLocal(){db = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null') || db; if(!db.meta) db.meta={updatedAt:null}}
+function getCloudCfg(){return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)||'null') || {workspace:DEFAULT_WORKSPACE,environment:DEFAULT_ENVIRONMENT,operator:DEFAULT_OPERATOR}}
+function saveCloudCfg(cfg){localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg))}
+function getAutoSync(){return localStorage.getItem(AUTO_SYNC_KEY) !== '0'}
+function setAutoSync(v){localStorage.setItem(AUTO_SYNC_KEY, v ? '1' : '0')}
+function seed(){ if(db.fretes.length||db.clientes.length||db.motoristas.length||db.financeiro.length) return; db.clientes.push({id:uid(),nome:'Cliente Exemplo',email:'contato@cliente.com',telefone:'11900000000',cidade:'Jundiaí'}); db.motoristas.push({id:uid(),nome:'Carlos Eduardo',placa:'UGP5J49',veiculo:'Fiorino',status:'ativo'}); saveLocal(); }
+function login(){ const u=loginUser.value.trim(); const p=loginPass.value; const found=USERS.find(x=>x.user===u&&x.pass===p); if(!found){alert('Usuário ou senha inválidos'); return;} sessionStorage.setItem('nlog_user', u); loginView.classList.add('hidden'); appView.classList.remove('hidden'); initApp(); }
+function logout(){sessionStorage.removeItem('nlog_user'); location.reload()}
+function showScreen(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
+
+function preencherFiltrosRelatorio(){
+  const motoristas = [...new Set(db.fretes.map(f => f.motorista).filter(Boolean))].sort();
+  const clientes = [...new Set(db.fretes.map(f => f.cliente).filter(Boolean))].sort();
+  const rm = document.getElementById('r_motorista');
+  const rc = document.getElementById('r_cliente');
+  const vm = rm ? rm.value : '';
+  const vc = rc ? rc.value : '';
+  if(rm){ rm.innerHTML = '<option value="">Todos</option>' + motoristas.map(m=>`<option value="${m}">${m}</option>`).join(''); rm.value = vm; }
+  if(rc){ rc.innerHTML = '<option value="">Todos</option>' + clientes.map(c=>`<option value="${c}">${c}</option>`).join(''); rc.value = vc; }
+}
+function obterFretesFiltrados(){
+  const di = document.getElementById('r_data_ini')?.value || '';
+  const df = document.getElementById('r_data_fim')?.value || '';
+  const motorista = document.getElementById('r_motorista')?.value || '';
+  const cliente = document.getElementById('r_cliente')?.value || '';
+  return db.fretes.filter(f => {
+    const data = f.data || '';
+    if(di && data < di) return false;
+    if(df && data > df) return false;
+    if(motorista && (f.motorista||'') !== motorista) return false;
+    if(cliente && (f.cliente||'') !== cliente) return false;
+    return true;
+  });
+}
+function renderRelatorios(){
+  const lista = document.getElementById('tbRelatorios');
+  if(!lista) return;
+  const fretes = obterFretesFiltrados();
+  lista.innerHTML = fretes.map(f=>`<tr><td>${f.data||''}</td><td>${f.cliente||''}</td><td>${f.origem||''}</td><td>${f.destino||''}</td><td>${f.motorista||''}</td><td>${money(f.valor)}</td><td>${money(f.valorMotorista||0)}</td><td>${f.status||''}</td></tr>`).join('');
+  document.getElementById('r_total_fretes').textContent = fretes.length;
+  document.getElementById('r_total_valor').textContent = money(fretes.reduce((a,b)=>a+Number(b.valor||0),0));
+  document.getElementById('r_total_motorista').textContent = money(fretes.reduce((a,b)=>a+Number(b.valorMotorista||0),0));
+}
+function aplicarFiltrosRelatorio(){ renderRelatorios(); }
+function limparFiltrosRelatorio(){
+  document.getElementById('r_data_ini').value = '';
+  document.getElementById('r_data_fim').value = '';
+  document.getElementById('r_motorista').value = '';
+  document.getElementById('r_cliente').value = '';
+  renderRelatorios();
+}
+
+function render(){
+  const entradas=db.financeiro.filter(x=>x.tipo==='entrada').reduce((a,b)=>a+Number(b.valor||0),0);
+  const saidas=db.financeiro.filter(x=>x.tipo==='saida').reduce((a,b)=>a+Number(b.valor||0),0);
+  mFretes.textContent=db.fretes.length; mFat.textContent=money(entradas-saidas); mPend.textContent=db.fretes.filter(x=>x.status==='pendente').length; mMot.textContent=db.motoristas.filter(x=>x.status!=='indisponível').length;
+  alertsBox.innerHTML = db.fretes.slice(-5).reverse().map(f=>`<div style="padding:8px 0;border-bottom:1px solid #e2e8f0">${f.cliente} · ${f.origem} → ${f.destino} · <strong>${f.status}</strong></div>`).join('') || '<div class="muted">Sem alertas.</div>';
+  if(financeChart) financeChart.destroy();
+  financeChart = new Chart(document.getElementById('chartFinanceiro'), {type:'bar', data:{labels:['Entradas','Saídas','Saldo'], datasets:[{label:'Financeiro', data:[entradas,saidas,entradas-saidas]}]}, options:{responsive:true,plugins:{legend:{display:false}}}});
+  tbFretes.innerHTML = db.fretes.slice().reverse().map(f=>`<tr><td>${f.data||''}</td><td>${f.cliente||''}</td><td>${f.origem||''}</td><td>${f.destino||''}</td><td>${f.motorista||''}</td><td>${money(f.valor)}</td><td>${money(f.valorMotorista||0)}</td><td>${f.status||''}</td><td><button class="btn btn-soft" onclick="removeItem('fretes','${f.id}')">Excluir</button></td></tr>`).join('');
+  tbClientes.innerHTML = db.clientes.slice().reverse().map(c=>`<tr><td>${c.nome||''}</td><td>${c.email||''}</td><td>${c.telefone||''}</td><td>${c.cidade||''}</td></tr>`).join('');
+  tbMotoristas.innerHTML = db.motoristas.slice().reverse().map(m=>`<tr><td>${m.nome||''}</td><td>${m.placa||''}</td><td>${m.veiculo||''}</td><td>${m.status||''}</td></tr>`).join('');
+  tbFinanceiro.innerHTML = db.financeiro.slice().reverse().map(f=>`<tr><td>${f.data||''}</td><td>${f.tipo||''}</td><td>${f.descricao||''}</td><td>${money(f.valor)}</td></tr>`).join('');
+  preencherFiltrosRelatorio();
+  renderRelatorios();
+}
+
+function addFrete(){
+  const item={id:uid(),cliente:f_cliente.value,origem:f_origem.value,destino:f_destino.value,veiculo:f_veiculo.value,motorista:f_motorista.value,valor:Number(f_valor.value||0),valorMotorista:Number(f_valor_motorista.value||0),data:f_data.value||today(),status:f_status.value,obs:f_obs.value};
+  if(!item.cliente||!item.origem||!item.destino){alert('Preencha cliente, origem e destino.');return;}
+  db.fretes.push(item);
+  if(item.valor){db.financeiro.push({id:uid(),data:item.data,tipo:'entrada',descricao:`Frete ${item.cliente}`,valor:item.valor});}
+  if(item.valorMotorista){db.financeiro.push({id:uid(),data:item.data,tipo:'saida',descricao:`Motorista ${item.motorista||'Não informado'} - ${item.cliente}`,valor:item.valorMotorista});}
+  saveLocal(); render(); autoSync();
+  ['f_cliente','f_origem','f_destino','f_motorista','f_valor','f_valor_motorista','f_obs'].forEach(id=>document.getElementById(id).value='');
+  f_data.value=today(); f_status.value='pendente';
+}
+function addCliente(){ const item={id:uid(),nome:c_nome.value,email:c_email.value,telefone:c_tel.value,cidade:c_cidade.value}; if(!item.nome){alert('Informe o nome do cliente.');return;} db.clientes.push(item); saveLocal(); render(); autoSync(); }
+function addMotorista(){ const item={id:uid(),nome:m_nome.value,placa:m_placa.value,veiculo:m_veiculo.value,status:m_status.value}; if(!item.nome){alert('Informe o nome do motorista.');return;} db.motoristas.push(item); saveLocal(); render(); autoSync(); }
+function addFinanceiro(){ const item={id:uid(),tipo:fin_tipo.value,descricao:fin_desc.value,valor:Number(fin_valor.value||0),data:fin_data.value||today()}; if(!item.descricao){alert('Informe a descrição.');return;} db.financeiro.push(item); saveLocal(); render(); autoSync(); }
+function removeItem(coll,id){ db[coll]=db[coll].filter(x=>x.id!==id); saveLocal(); render(); autoSync(); }
+function abrirMapa(){ const origem=encodeURIComponent(f_origem.value||'Jundiaí'); const destino=encodeURIComponent(f_destino.value||'Campinas'); mapFrame.src=`https://www.google.com/maps?q=${origem}%20to%20${destino}&output=embed`; }
+
+function gerarPdfFretes(){
+  const fretes = obterFretesFiltrados();
+  const { jsPDF } = window.jspdf; const doc=new jsPDF();
+  doc.setFontSize(16); doc.text('Relatório de Fretes',14,16);
+  doc.autoTable({startY:24,head:[['Data','Cliente','Origem','Destino','Motorista','Valor frete','Valor motorista','Status']],body:fretes.map(f=>[f.data,f.cliente,f.origem,f.destino,f.motorista,money(f.valor),money(f.valorMotorista||0),f.status])});
+  doc.save('relatorio_fretes_filtrado.pdf');
+}
+function gerarPdfCliente(){
+  const fretes = obterFretesFiltrados();
+  const { jsPDF } = window.jspdf; const doc=new jsPDF();
+  doc.setFontSize(16); doc.text('Fechamento por Cliente',14,16);
+  doc.autoTable({startY:24,head:[['Data','Cliente','Origem','Destino','Motorista','Valor frete','Status']],body:fretes.map(f=>[f.data,f.cliente,f.origem,f.destino,f.motorista,money(f.valor),f.status])});
+  doc.save('fechamento_cliente.pdf');
+}
+function gerarPdfMotorista(){
+  const fretes = obterFretesFiltrados();
+  const { jsPDF } = window.jspdf; const doc=new jsPDF();
+  doc.setFontSize(16); doc.text('Fechamento por Motorista',14,16);
+  doc.autoTable({startY:24,head:[['Data','Cliente','Origem','Destino','Motorista','Valor frete','Valor motorista','Status']],body:fretes.map(f=>[f.data,f.cliente,f.origem,f.destino,f.motorista,money(f.valor),money(f.valorMotorista||0),f.status])});
+  doc.save('fechamento_motorista.pdf');
+}
+function gerarPdfFinanceiro(){ const { jsPDF } = window.jspdf; const doc=new jsPDF(); doc.setFontSize(16); doc.text('Relatório Financeiro',14,16); doc.autoTable({startY:24,head:[['Data','Tipo','Descrição','Valor']],body:db.financeiro.map(f=>[f.data,f.tipo,f.descricao,money(f.valor)])}); doc.save('relatorio_financeiro.pdf'); }
+function exportBackup(){ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='nlog_backup.json'; a.click(); }
+
+function refreshCloudUi(status,msg=''){ cloudStatus.textContent=status.status||'Backend preparado'; cloudLastSync.textContent=status.lastSync||'-'; cloudMode.textContent=status.mode||'Netlify Functions + Neon'; cloudMsg.textContent=msg||''; statusTop.textContent=status.status||'Backend preparado';}
+function saveCloudConfig(){ const cfg={workspace:DEFAULT_WORKSPACE,environment:DEFAULT_ENVIRONMENT,operator:cloud_operator.value.trim()||DEFAULT_OPERATOR}; saveCloudCfg(cfg); refreshCloudUi({status:'Configuração salva',lastSync:'-',mode:getAutoSync()?'Auto sync ligado':'Sincronização manual'}, 'Integração preparada para Netlify Functions + Neon.'); }
+
+async function cloudRequest(action,payload={}){
+  const routes = {
+    status: '/.netlify/functions/db-status',
+    load: '/.netlify/functions/db-load',
+    save: '/.netlify/functions/db-save'
+  };
+  const route = routes[action];
+  if(!route) throw new Error('Ação inválida para o backend.');
+  const cfg = getCloudCfg();
+  const response = await fetch(route, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({workspace: cfg.workspace, operator: cfg.operator, ...payload})
+  });
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch (e) { throw new Error('O backend não retornou JSON válido.'); }
+  if(!response.ok || data.ok === false) throw new Error(data.error || 'Falha no backend do Netlify.');
+  return data;
+}
+async function testConnection(){
+  try{
+    const data = await cloudRequest('status',{});
+    refreshCloudUi({status:'Conectado',lastSync:new Date().toLocaleString('pt-BR'),mode:getAutoSync()?'Auto sync ligado':'Sincronização manual'}, data.message || 'Banco Neon conectado.');
+  }catch(e){
+    refreshCloudUi({status:'Erro de conexão',lastSync:'-',mode:'Somente local'}, e.message);
+  }
+}
+async function pushLocalToCloud(){
+  try{
+    const data = await cloudRequest('save',{data:db});
+    refreshCloudUi({status:'Nuvem ativa',lastSync:new Date().toLocaleString('pt-BR'),mode:getAutoSync()?'Auto sync ligado':'Sincronização manual'}, data.message || 'Banco enviado ao Neon.');
+  }catch(e){
+    refreshCloudUi({status:'Erro ao enviar',lastSync:'-',mode:'Somente local'}, e.message);
+  }
+}
+async function fetchCloudManual(){
+  try{
+    const data = await cloudRequest('load',{});
+    if(data.data){ db = data.data; saveLocal(); render(); }
+    refreshCloudUi({status:'Nuvem ativa',lastSync:new Date().toLocaleString('pt-BR'),mode:getAutoSync()?'Auto sync ligado':'Sincronização manual'}, 'Banco baixado do Neon.');
+  }catch(e){
+    refreshCloudUi({status:'Erro ao baixar',lastSync:'-',mode:'Somente local'}, e.message);
+  }
+}
+async function manualSync(){
+  try{
+    const data = await cloudRequest('load',{});
+    if(data.data && (data.data.fretes?.length || data.data.clientes?.length || data.data.motoristas?.length || data.data.financeiro?.length)){
+      db = data.data;
+      saveLocal();
+      render();
+      refreshCloudUi({status:'Nuvem ativa',lastSync:new Date().toLocaleString('pt-BR'),mode:getAutoSync()?'Auto sync ligado':'Sincronização manual'}, 'Sincronização concluída.');
+    } else {
+      await pushLocalToCloud();
+    }
+  }catch(e){
+    refreshCloudUi({status:'Erro de sincronização',lastSync:'-',mode:'Somente local'}, e.message);
+  }
+}
+function toggleAutoSync(){ const next=!getAutoSync(); setAutoSync(next); refreshCloudUi({status:'Configuração local',lastSync:cloudLastSync.textContent,mode:next?'Auto sync ligado':'Manual'}, next?'Auto sync ativado.':'Auto sync desativado.'); }
+function recoverBrowserData(){ loadLocal(); render(); refreshCloudUi({status:'Banco local recuperado',lastSync:cloudLastSync.textContent,mode:getAutoSync()?'Auto sync ligado':'Manual'}, 'Dados do navegador restaurados.'); }
+function initCloudForm(){ const cfg=getCloudCfg(); cloud_url.value='Neon PostgreSQL via Netlify Functions'; cloud_workspace.value=cfg.workspace; cloud_token.value=cfg.environment; cloud_operator.value=cfg.operator; refreshCloudUi({status:'Backend preparado',lastSync:'-',mode:getAutoSync()?'Auto sync ligado':'Sincronização manual'}); }
+function autoSync(){ if(!getAutoSync()) return; clearTimeout(window.__syncTimer); window.__syncTimer=setTimeout(()=>pushLocalToCloud(),900); }
+async function initApp(){ loadLocal(); seed(); initCloudForm(); f_data.value=today(); fin_data.value=today(); render(); }
+(function(){ const session=sessionStorage.getItem('nlog_user'); if(session){ loginView.classList.add('hidden'); appView.classList.remove('hidden'); initApp(); } })();
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+</script>
+</body>
+</html>
